@@ -1,0 +1,8 @@
+CREATE TABLE transactions (
+  txn_id INT AUTO_INCREMENT PRIMARY KEY,
+  amount DECIMAL(10, 2) NOT NULL,
+  txn_hour INT NOT NULL,
+  is_international BOOLEAN NOT NULL DEFAULT FALSE,
+  risk_score DECIMAL(5, 2),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
