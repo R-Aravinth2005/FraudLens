@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudLens — Transaction Risk Monitor</title>
+  <link rel="stylesheet" href="fraudlens.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>FraudLens</h1>
+      <p>Transaction Fraud Detection &amp; Risk Scoring</p>
+    </header>
+
+    <section class="panel">
+      <label>
+        Amount
+        <input id="amount" type="number" value="350" min="1" />
+      </label>
+      <label>
+        Hour (0-23)
+        <input id="hour" type="number" value="2" min="0" max="23" />
+      </label>
+      <label>
+        International
+        <select id="intl">
+          <option value="0">No</option>
+          <option value="1" selected>Yes</option>
+        </select>
+      </label>
+      <button id="checkBtn" type="button">Evaluate Risk</button>
+    </section>
+
+    <section id="output" class="result">Risk Score: --</section>
+  </main>
+  <script src="fraudlens.js"></script>
+</body>
+</html>
+
