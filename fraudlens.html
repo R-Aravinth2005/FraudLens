@@ -3,38 +3,314 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FraudLens — Transaction Risk Monitor</title>
-  <link rel="stylesheet" href="fraudlens.css" />
+  <title>FraudLens — Risk Intelligence Dashboard</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --card: #131d33;
+      --border: #243454;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top left, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .kpi span { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .kpi strong { display: block; font-size: 26px; margin-top: 6px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 17px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .meter-wrap {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .bar-bg {
+      height: 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.35s ease, background 0.35s ease;
+      background: var(--ok);
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-high { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .b-med { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .b-low { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+  </style>
 </head>
 <body>
-  <main class="container">
-    <header class="header">
-      <h1>FraudLens</h1>
-      <p>Transaction Fraud Detection &amp; Risk Scoring</p>
-    </header>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>FraudLens</h1>
+        <p>Transaction Fraud Detection &amp; Risk Scoring Console</p>
+      </div>
+      <div class="pill">ML + SQL Ready</div>
+    </div>
 
-    <section class="panel">
-      <label>
-        Amount
-        <input id="amount" type="number" value="350" min="1" />
-      </label>
-      <label>
-        Hour (0-23)
-        <input id="hour" type="number" value="2" min="0" max="23" />
-      </label>
-      <label>
-        International
-        <select id="intl">
-          <option value="0">No</option>
-          <option value="1" selected>Yes</option>
-        </select>
-      </label>
-      <button id="checkBtn" type="button">Evaluate Risk</button>
-    </section>
+    <div class="kpis">
+      <div class="kpi"><span>Monitored Txns</span><strong id="kpiTotal">0</strong></div>
+      <div class="kpi"><span>High Risk Alerts</span><strong id="kpiHigh" style="color:var(--danger)">0</strong></div>
+      <div class="kpi"><span>Avg Risk Score</span><strong id="kpiAvg" style="color:var(--accent)">0%</strong></div>
+    </div>
 
-    <section id="output" class="result">Risk Score: --</section>
-  </main>
-  <script src="fraudlens.js"></script>
+    <div class="grid">
+      <div class="card">
+        <h2>Score New Transaction</h2>
+        <div class="field">
+          <label for="amount">Amount (INR / USD)</label>
+          <input id="amount" type="number" value="480" min="1" />
+        </div>
+        <div class="field">
+          <label for="hour">Hour of Day (0–23)</label>
+          <input id="hour" type="number" value="2" min="0" max="23" />
+        </div>
+        <div class="field">
+          <label for="intl">Cross-Border Transaction</label>
+          <select id="intl">
+            <option value="0">Domestic</option>
+            <option value="1" selected>International</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="velocity">Txns in Last 24h</label>
+          <input id="velocity" type="number" value="7" min="0" max="50" />
+        </div>
+        <button class="btn" id="scoreBtn" type="button">Run Risk Evaluation</button>
+
+        <div class="meter-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:13px;">
+            <span id="statusText">Ready</span>
+            <strong id="scoreText">--%</strong>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+          <div id="reasonText" style="font-size:12px;color:var(--muted);">Enter values to compute risk.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0;">Recent Transactions Log</h2>
+          <select id="filterLevel">
+            <option value="ALL">All Levels</option>
+            <option value="HIGH">High Risk</option>
+            <option value="MEDIUM">Medium Risk</option>
+            <option value="LOW">Low Risk</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Txn ID</th>
+                <th>Amount</th>
+                <th>Hour</th>
+                <th>Type</th>
+                <th>Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="txnBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const logs = [
+      { id: "TXN-1041", amount: 65, hour: 14, intl: 0, velocity: 1 },
+      { id: "TXN-1042", amount: 540, hour: 2, intl: 1, velocity: 8 },
+      { id: "TXN-1043", amount: 220, hour: 19, intl: 1, velocity: 3 },
+      { id: "TXN-1044", amount: 110, hour: 11, intl: 0, velocity: 2 },
+      { id: "TXN-1045", amount: 920, hour: 3, intl: 1, velocity: 11 }
+    ];
+
+    function calcRisk(t) {
+      let score = 8;
+      const reasons = [];
+      if (t.amount >= 400) { score += 32; reasons.push("high amount"); }
+      if (t.intl === 1) { score += 26; reasons.push("international"); }
+      if (t.hour < 5) { score += 18; reasons.push("odd hour"); }
+      if (t.velocity >= 6) { score += 15; reasons.push("high velocity"); }
+      score = Math.min(score, 99);
+      const level = score >= 70 ? "HIGH" : score >= 40 ? "MEDIUM" : "LOW";
+      return { score, level, reasons: reasons.length ? reasons.join(", ") : "normal pattern" };
+    }
+
+    function badgeHtml(level) {
+      if (level === "HIGH") return '<span class="badge b-high">HIGH RISK</span>';
+      if (level === "MEDIUM") return '<span class="badge b-med">MEDIUM</span>';
+      return '<span class="badge b-low">LOW</span>';
+    }
+
+    function render() {
+      const filter = document.getElementById("filterLevel").value;
+      const tbody = document.getElementById("txnBody");
+      const scored = logs.map(t => ({ ...t, ...calcRisk(t) }));
+
+      const visible = filter === "ALL" ? scored : scored.filter(r => r.level === filter);
+      tbody.innerHTML = visible.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.amount}</td>
+          <td>${r.hour}:00</td>
+          <td>${r.intl ? "Intl" : "Domestic"}</td>
+          <td>${r.score}%</td>
+          <td>${badgeHtml(r.level)}</td>
+        </tr>
+      `).join("");
+
+      const total = scored.length;
+      const high = scored.filter(r => r.level === "HIGH").length;
+      const avg = Math.round(scored.reduce((a, b) => a + b.score, 0) / total);
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiHigh").textContent = high;
+      document.getElementById("kpiAvg").textContent = `${avg}%`;
+    }
+
+    document.getElementById("scoreBtn").addEventListener("click", () => {
+      const t = {
+        id: `TXN-${1046 + logs.length}`,
+        amount: Number(document.getElementById("amount").value || 0),
+        hour: Number(document.getElementById("hour").value || 0),
+        intl: Number(document.getElementById("intl").value || 0),
+        velocity: Number(document.getElementById("velocity").value || 0)
+      };
+      const res = calcRisk(t);
+      logs.unshift(t);
+      render();
+
+      const bar = document.getElementById("barFill");
+      bar.style.width = `${res.score}%`;
+      bar.style.background = res.level === "HIGH" ? "#ef4444" : res.level === "MEDIUM" ? "#f59e0b" : "#22c55e";
+      document.getElementById("scoreText").textContent = `${res.score}%`;
+      document.getElementById("statusText").textContent = `${t.id} — ${res.level}`;
+      document.getElementById("reasonText").textContent = `Signals: ${res.reasons}`;
+    });
+
+    document.getElementById("filterLevel").addEventListener("change", render);
+    render();
+  </script>
 </body>
 </html>
 
+ 
